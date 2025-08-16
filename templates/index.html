@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDOSADS - Dashboard</title>
+    <link rel="stylesheet" type="text/css" href="styles.css">
+    <style>
+        body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f5f5f5;
+}
+        
+        nav {
+            text-align: center;
+        }
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            padding: 10px 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+            margin-top: 50px;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        form {
+            text-align: center;
+        }
+        input[type="file"] {
+            margin-bottom: 20px;
+        }
+        input[type="submit"] {
+            background-color: #007bff;
+            color: #fff;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        input[type="submit"]:hover {
+            background-color: #0056b3;
+        }
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #333;
+            color: #fff;
+        }
+        .save-button {
+            margin-top: 10px;
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+        }
+        header {
+    background-color: #333;
+    color: #fff; /* Title color set to white */
+    padding: 10px 0;
+    text-align: center;
+    position: relative; 
+}
+        .logo {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 80px; 
+            height: auto;
+        }
+        header h1 {
+    color: #fff; 
+}
+     
+    </style>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('form').submit(function(event) {
+                event.preventDefault(); // Prevent form submission
+                
+                // Create FormData object to send file
+                var formData = new FormData(this);
+
+                // Send AJAX request to /predict route
+                $.ajax({
+                    url: '/predict',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(response) {
+                        // Update the content of #result div with the predictions
+                        $('#result').html(response);
+                        
+                        // Create a download link for the CSV file
+                        var csvData = 'data:text/csv;charset=utf-8,' + encodeURIComponent(response);
+                        var downloadLink = document.createElement('a');
+                        downloadLink.setAttribute('href', csvData);
+                        downloadLink.setAttribute('download', 'predictions.csv');
+                        downloadLink.innerText = 'Save';
+                        $('.container').append(downloadLink);
+                    },
+                    error: function(xhr, status, error) {
+                        console.error(xhr.responseText);
+                    }
+                });
+            });
+        });
+    </script>
+</head>
+<body>
+    
+    <header>
+        <h1>DDOS ATTACK CLASSIFICATION</h1>
+        <img src="C:\Users\PCD\Desktop\ddosads web\image\logo.png" alt="Logo" class="logo"> 
+        <nav>
+
+            <a href="home.html">Home</a>
+            <a href="index.html">Dashboard</a>
+            <a href="history">History</a> 
+        </nav>
+    </header>
+    <div class="container">
+        <h1>Classify Your Data File</h1>
+        <form enctype="multipart/form-data">
+            <select name="algorithm">
+                <option value="naive_bayes">Naive Bayes</option>
+                <option value="random_forest">Random Forest</option>
+                <option value="svm">Support Vector Machine</option>
+            </select>
+            <input type="file" name="file" accept=".csv"><br><br>
+            <input type="submit" value="Predict">
+        </form>
+        <div id="result">
+            <!-- Predictions will be displayed here -->
+        </div>
+    </div>
+</body>
+</html>
